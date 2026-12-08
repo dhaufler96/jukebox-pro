@@ -14,3 +14,14 @@ router.get("/:id", async (req, res) => {
   if (!track) return res.status(404).send("Track not found.");
   res.send(track);
 });
+
+import getUserFromToken from "#middleware/getUserFromToken";
+import requireUser from "#middleware/requireUser";
+import { getPlaylistsByTrackId } from "#db/queries/playlists";
+
+router.get("/:id/playlists", getUserFromToken, requireUser, async (req, res) => {
+  const track = await getTrackById(req.params.id);
+  if (!track) return res.status(404).send("Track not found.");
+  const playlists = await getPlaylistsByTrackId(track.id, req.user.id);
+  res.send(playlists);
+});
